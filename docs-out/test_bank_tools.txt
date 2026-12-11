@@ -1,0 +1,55 @@
+ok   empty backup: 26 sounds into slots 1..26 in bank order
+ok   merged backup passes the checkBackup rules (sizes, CRCs) in Python
+ok   settings, slots A-D and untouched slots identical
+ok   samples, 'work' and key order preserved
+ok   partly used backup: only empty slots, in order, none of the used
+ok   user slot 1 kept
+ok   user slot 2 kept
+ok   user slot 7 kept
+ok   user slot 40 kept
+ok   too few empty slots: stops with a report (26 needed, 15 free)
+ok   second run adds nothing
+ok   --renumber: BASS continues after 7, CRCs fixed
+/tmp/tmplqq2661n/m.json: 26 sounds added, 0 already there
+  slot  3  TIDE SUB
+  slot  4  ROT REED
+  slot  5  RING MAW
+  slot  6  BONE BASS
+  slot  8  PEDAL 16
+  slot  9  TAPE RUIN
+  slot 10  LEAF SCAN
+  slot 11  BREATH
+  slot 12  SALT
+  slot 13  ASH FALL
+  slot 14  FRAME
+  slot 15  TABLA
+  slot 16  THUD
+  slot 17  CAVE TOM
+  slot 18  SINK
+  slot 19  SYMP DRONE
+  slot 20  BARROW
+  slot 21  PALL CHOIR
+  slot 22  INHARM WEL
+  slot 23  PARISH
+  slot 24  DCW DAWN
+  slot 25  GLASS CLD
+  slot 26  CRACK TOLL
+  slot 27  HOLLOW BAR
+  slot 28  BURNT ORG
+  slot 29  KEENING
+ok   merge_bank.py CLI
+ok   Node checkBackup() accepts the merged backup
+ok   69 objects (settings, 4 slots, 64 sounds)
+ok   all 26 new sounds present with their names, each in its category (parseSound)
+ok   PRESETS order, BASS user sounds in slot order: MY BASS, TIDE SUB, ROT REED, RING MAW, BONE BASS, PEDAL 16
+ok   OTHER: new sounds in slot order, the user's ZED (slot 40) after them
+ok   --dry-run: reads, plans, writes nothing
+ok   rc 3 at BEGIN (x3) and COMMIT (x2): waited, tried again, all 26 written
+ok   occupied slots unchanged
+ok   no write into an occupied slot
+ok   every bank sound read back in its slot
+ok   rc 3 for longer than --wait: gives up, aborted
+ok   read-back mismatch stops the load
+ok   FM-1 with 4 empty slots: stops before writing
+
+26 checks passed

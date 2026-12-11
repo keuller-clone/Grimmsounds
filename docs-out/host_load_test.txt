@@ -1,0 +1,28 @@
+PUT replies 104 (BEGIN, DATA x 2, COMMIT: 104 expected), COMMIT rc: [0], other PUT rc: [0]
+slot  1  TIDE SUB   rc 0  read back identical
+slot  2  ROT REED   rc 0  read back identical
+slot  3  RING MAW   rc 0  read back identical
+slot  4  BONE BASS  rc 0  read back identical
+slot  5  PEDAL 16   rc 0  read back identical
+slot  6  TAPE RUIN  rc 0  read back identical
+slot  7  LEAF SCAN  rc 0  read back identical
+slot  8  BREATH     rc 0  read back identical
+slot  9  SALT       rc 0  read back identical
+slot 10  ASH FALL   rc 0  read back identical
+slot 11  FRAME      rc 0  read back identical
+slot 12  TABLA      rc 0  read back identical
+slot 13  THUD       rc 0  read back identical
+slot 14  CAVE TOM   rc 0  read back identical
+slot 15  SINK       rc 0  read back identical
+slot 16  SYMP DRONE rc 0  read back identical
+slot 17  BARROW     rc 0  read back identical
+slot 18  PALL CHOIR rc 0  read back identical
+slot 19  INHARM WEL rc 0  read back identical
+slot 20  PARISH     rc 0  read back identical
+slot 21  DCW DAWN   rc 0  read back identical
+slot 22  GLASS CLD  rc 0  read back identical
+slot 23  CRACK TOLL rc 0  read back identical
+slot 24  HOLLOW BAR rc 0  read back identical
+slot 25  BURNT ORG  rc 0  read back identical
+slot 26  KEENING    rc 0  read back identical
+26 of 26 sounds committed and read back identical

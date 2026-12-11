@@ -1,0 +1,345 @@
+# GR!MM user sound bank: the spec read by tools/build_bank.py.  One entry a sound, in the order they are loaded
+# (slot order = PRESETS order within a category).  Names, enumerations and ranges are the firmware's own
+# (tools/grimm_lib.py parses them from firmware/src).
+#
+#   name     10 characters at most, A-Z 0-9 space, not a factory name
+#   cat      DRONE PAD BELL ORGAN KEYS BASS TEXTURE VOICE OTHER   (the record's number is counted from 1 in each, in this order)
+#   src      VA FM SAMPLE VOICE WHEEL PHYS PHASE
+#   k        the source's four knobs, as the SOUND page lists them.  Enumerations by name (VA WAVE, FM PATCH, PHYS MODEL, WHEEL
+#            DRAWBARS and PERC, PHASE WAVE and WAVE2), SAMPLE SLOT as the screen shows it (1..4), PHYS SYMPATH's STRUCTURE
+#            as a chord name (OCT 5TH 4TH MAJ MIN SUS 7TH ROOT), the rest 0..127 (VOICE SHIFT 0..24 with 12 = no shift,
+#            SAMPLE REVERSE 0/1)
+#   env      ATTACK DECAY SUSTAIN RELEASE 0..127   (ATTACK 1 ms x 2^(v 20/192), DECAY 10 ms x 2^(v 15/192), RELEASE 10 ms x 2^(v 16.5/192))
+#   latch    true: a key latches the note (a second press lets it go)
+#   glide    0..127: 10 ms x 2^(v 12/192), 0 off
+#   chord    {enable, type, voicing}: chord mode and the CHORD TYPE / VOICING stored with it
+#   lfo      [RATE 0..127, DEPTH 0..100, DEST, SHAPE]  DEST PITCH VOLUME PAN "KNOB 1".."KNOB 4" "REV SEND" "GRAIN SEND" "TRK CUTOFF"
+#   fm       {alg: 1..32 (the screen's number), fb: 0..7, ops: six rows [RATIO FINE LEVEL ATTACK DECAY], OP1 first}.  Only these five
+#            per operator are the sound's; the other envelope rates and levels come from the base PATCH (k[0]).
+#   voice_type  SOLO GREGORIAN NUNS CATHEDRAL
+#   phase    {ring, noise, wave2 (LINE 2 WAVE), dcw2, dcw_env, dcw_env_decay, pitch_env (semitones), pitch_env_decay}
+#   gap      the gap in the factory set it fills (cited in docs-out/gap_analysis.md)
+#   role     what it is for
+#   fx       suggested effects (FX are not stored in a sound)
+sounds:
+  # ---------------------------------------------------------------- BASS
+  - name: TIDE SUB
+    cat: BASS
+    src: VA
+    k: [SQUARE, 3, 40, 30]
+    env: [6, 80, 127, 45]
+    glide: 80
+    lfo: [40, 55, VOLUME, SAW DOWN]
+    gap: no BASS sound; no GLIDE and no SAW DOWN LFO in the factory set
+    role: mono-style sliding sub bass; the slow saw-down swell breathes like a tide
+    fx: REV send 20, SPACE size 60 mix 30; DRIVE send 25 (SOFT) for weight on small speakers
+
+  - name: ROT REED
+    cat: BASS
+    src: FM
+    k: [REED, 64, 64, 8]
+    env: [3, 70, 100, 35]
+    fm:
+      alg: 22
+      fb: 6
+      ops:
+        - [0, 0, 74, 0, 50]
+        - [0, 0, 46, 0, 50]
+        - [1, 0, 91, 0, 50]
+        - [2, 0, 64, 0, 50]
+        - [3, 0, 54, 0, 50]
+        - [1, 0, 70, 0, 50]
+    gap: no custom operator patch in the factory set; no low reed
+    role: growling low reed with a sub-octave carrier (algorithm 22, shared feedback modulator)
+    fx: REV send 15; DRIVE send 30 (FUZZ) for teeth
+
+  - name: RING MAW
+    cat: BASS
+    src: PHASE
+    k: [DSIN, 0, 45, 17]
+    env: [2, 60, 80, 40]
+    phase: {ring: true, wave2: DSIN, dcw2: 70, dcw_env: 60, dcw_env_decay: 70, pitch_env: 12, pitch_env_decay: 40}
+    gap: PHASE LINE 2, RING, DCW ENV and PITCH ENV unused in the factory set; no growl
+    role: ring-modulated growl; a pitch scoop and a closing DCW on each note
+    fx: DRIVE send 45 (FOLD) for extra bite; REV send 10
+
+  - name: BONE BASS
+    cat: BASS
+    src: PHYS
+    k: [STRING, 0, 92, 0]
+    env: [0, 90, 127, 55]
+    gap: no plucked low string; factory PHYS STRING sounds are bowed
+    role: plucked double-bass-like string with a long decay
+    fx: REV send 40, SPACE size 70 mix 40
+
+  - name: PEDAL 16
+    cat: BASS
+    src: WHEEL
+    k: [BASS, 2ND, 50, 60]
+    env: [2, 25, 60, 25]
+    gap: WHEEL BASS register and PERC are unused in the factory set (DRIVE at most 20); no pedal tone
+    role: organ pedal tone with a percussive 2nd and mild overdrive
+    fx: REV send 50, SPACE size 90 mix 50
+
+  # ---------------------------------------------------------------- TEXTURE
+  - name: TAPE RUIN
+    cat: TEXTURE
+    src: SAMPLE
+    k: [1, 0, 100, 1]
+    env: [90, 60, 120, 85]
+    latch: true
+    lfo: [52, 90, GRAIN SEND, RANDOM]
+    gap: SAMPLE source unused; no GRAIN SEND LFO
+    role: reversed loop of sample slot 1, the grain send wandering
+    fx: GRAIN send 90 (the LFO swings around it), GRAIN page SIZE 90 DENSITY 70 SCATTER 60 MIX 60; REV send 60
+
+  - name: LEAF SCAN
+    cat: TEXTURE
+    src: SAMPLE
+    k: [2, 0, 20, 0]
+    env: [40, 60, 120, 70]
+    latch: true
+    lfo: [24, 70, KNOB 2, SAW UP]
+    gap: SAMPLE source unused; no SAW UP LFO
+    role: a short loop of sample slot 2 whose START scans through the sample
+    fx: REV send 70, SPACE size 100 mix 60
+
+  - name: BREATH
+    cat: TEXTURE
+    src: VOICE
+    k: [64, 12, 50, 105]
+    env: [100, 60, 120, 90]
+    latch: true
+    lfo: [42, 80, KNOB 1, DRIFT]
+    voice_type: SOLO
+    gap: no breath or whisper texture (WHISPER CHORUS is pitched)
+    role: whispered vowel drifting
+    fx: REV send 90, SPACE size 100 mix 70
+
+  - name: SALT
+    cat: TEXTURE
+    src: PHASE
+    k: [DSIN, DSIN, 20, 12]
+    env: [60, 60, 75, 80]
+    latch: true
+    lfo: [50, 80, REV SEND, SQUARE]
+    phase: {noise: true, wave2: DSIN, dcw2: 20}
+    gap: PHASE NOISE unused; no REV SEND LFO; no SQUARE LFO
+    role: grainy noisy tone, gated into the reverb
+    fx: REV send 100 (the LFO gates it), SPACE size 110 mix 70
+
+  - name: ASH FALL
+    cat: TEXTURE
+    src: SAMPLE
+    k: [4, 10, 60, 0]
+    env: [70, 60, 120, 80]
+    latch: true
+    lfo: [45, 85, PAN, SAW DOWN]
+    gap: SAMPLE source unused; no PAN LFO
+    role: sample slot 4 circling the stereo field
+    fx: REV send 70, SPACE size 100 mix 55
+
+  # ---------------------------------------------------------------- PERCUSSION / RITUAL (OTHER)
+  - name: FRAME
+    cat: OTHER
+    src: PHYS
+    k: [MEMBRANE, 45, 60, 25]
+    env: [0, 60, 127, 40]
+    gap: PHYS MEMBRANE unused; no drum
+    role: frame drum
+    fx: REV send 45, SPACE size 80 mix 40
+
+  - name: TABLA
+    cat: OTHER
+    src: PHYS
+    k: [MEMBRANE, 95, 45, 90]
+    env: [0, 60, 127, 35]
+    gap: PHYS MEMBRANE unused; no pitched hand drum
+    role: tight pitched hand drum with a falling head (tabla-like)
+    fx: REV send 35, DELAY send 30
+
+  - name: THUD
+    cat: OTHER
+    src: PHYS
+    k: [MEMBRANE, 12, 38, 110]
+    env: [0, 50, 127, 30]
+    gap: no low percussive hit
+    role: pitched thud with a strong BEND, a kick at low notes
+    fx: DRIVE send 30 (SOFT); REV send 20
+
+  - name: CAVE TOM
+    cat: OTHER
+    src: PHYS
+    k: [MEMBRANE, 30, 100, 40]
+    env: [0, 70, 127, 90]
+    gap: PHYS MEMBRANE unused; no long-ringing drum
+    role: large ritual tom ringing into the room
+    fx: REV send 70, SPACE size 110 mix 60
+
+  - name: SINK
+    cat: OTHER
+    src: PHASE
+    k: [DSIN, 0, 20, 0]
+    env: [0, 45, 0, 40]
+    phase: {pitch_env: 30, pitch_env_decay: 50}
+    gap: PHASE PITCH ENV unused; no synthetic percussion
+    role: sine-ish drop, a synthetic tom
+    fx: REV send 30, DELAY send 25
+
+  # ---------------------------------------------------------------- DRONE
+  - name: SYMP DRONE
+    cat: DRONE
+    src: PHYS
+    k: [SYMPATH, MIN, 127, 0]
+    env: [90, 60, 50, 90]
+    latch: true
+    gap: SYMPATH used once (LUTE, plucked); no sympathetic drone
+    role: a string ringing on with three sympathetic strings, suspended chord
+    fx: REV send 70, SPACE size 100 mix 55
+
+  - name: BARROW
+    cat: DRONE
+    src: PHYS
+    k: [SYMPATH, OCT, 127, 0]
+    env: [80, 60, 90, 100]
+    latch: true
+    gap: no octave-stacked low drone
+    role: octave-stacked sympathetic drone for low notes
+    fx: REV send 60, SPACE size 90 mix 50
+
+  - name: PALL CHOIR
+    cat: DRONE
+    src: VOICE
+    k: [127, 8, 55, 15]
+    env: [105, 60, 52, 105]
+    latch: true
+    voice_type: CATHEDRAL
+    chord: {enable: true, type: FIFTH, voicing: OPEN}
+    gap: chord mode is never on; no choir in stacked open fifths
+    role: latched choir drone in open fifths
+    fx: REV send 100, SPACE size 120 mix 80
+
+  - name: INHARM WEL
+    cat: DRONE
+    src: FM
+    k: [ORGAN, 64, 64, 20]
+    env: [70, 60, 120, 100]
+    latch: true
+    fm:
+      alg: 32
+      fb: 3
+      ops:
+        - [0, 0, 84, 20, 50]
+        - [1, 0, 78, 35, 50]
+        - [2, 38, 70, 50, 50]
+        - [5, 8, 62, 60, 50]
+        - [8, 12, 54, 70, 50]
+        - [1, 41, 48, 80, 50]
+    gap: no custom FM; no inharmonic drone
+    role: six carriers at bell-bar ratios, the partials fading in one after another
+    fx: REV send 80, SPACE size 110 mix 60
+
+  # ---------------------------------------------------------------- PAD
+  - name: PARISH
+    cat: PAD
+    src: VA
+    k: [SUPERSAW, 50, 70, 20]
+    env: [100, 70, 115, 95]
+    latch: true
+    chord: {enable: true, type: SUS2, voicing: SPREAD}
+    lfo: [26, 50, TRK CUTOFF, TRIANGLE]
+    gap: chord mode is never on; no TRK CUTOFF LFO
+    role: three-voice suspended pad from single keys
+    fx: REV send 80, SPACE size 100 mix 60
+
+  - name: DCW DAWN
+    cat: PAD
+    src: PHASE
+    k: [DSIN, 0, 10, 6]
+    env: [95, 70, 80, 95]
+    latch: true
+    phase: {dcw_env: 100, dcw_env_decay: 100}
+    gap: DCW ENV unused; the factory PHASE pad is static
+    role: each note opens and then relaxes
+    fx: REV send 75, SPACE size 100 mix 55
+
+  - name: GLASS CLD
+    cat: PAD
+    src: FM
+    k: [SOFT PAD, 72, 64, 35]
+    env: [100, 70, 115, 100]
+    latch: true
+    fm:
+      alg: 21
+      fb: 2
+      ops:
+        - [1, 0, 90, 40, 40]
+        - [1, 50, 78, 55, 40]
+        - [3, 50, 66, 45, 40]
+        - [2, 0, 86, 60, 40]
+        - [3, 18, 72, 70, 40]
+        - [5, 76, 60, 50, 40]
+    gap: custom FM on algorithm 21 (the built-ins use 1, 5 and 32), inharmonic modulators
+    role: glassy, shimmering pad whose upper partials sit at bell ratios
+    fx: REV send 90, SPACE size 120 mix 70
+
+  # ---------------------------------------------------------------- BELL / KEYS / ORGAN / VOICE
+  - name: CRACK TOLL
+    cat: BELL
+    src: FM
+    k: [BELL, 86, 70, 10]
+    env: [0, 115, 0, 100]
+    fm:
+      alg: 19
+      fb: 4
+      ops:
+        - [1, 0, 99, 0, 50]
+        - [1, 41, 80, 0, 50]
+        - [3, 56, 66, 0, 50]
+        - [2, 76, 74, 0, 50]
+        - [5, 12, 62, 0, 50]
+        - [1, 3, 56, 0, 50]
+    gap: no custom FM bell; algorithm 19
+    role: cracked, inharmonic toll
+    fx: REV send 70, SPACE size 110 mix 60
+
+  - name: HOLLOW BAR
+    cat: KEYS
+    src: FM
+    k: [BELL, 64, 40, 0]
+    env: [0, 80, 0, 60]
+    fm:
+      alg: 24
+      fb: 0
+      ops:
+        - [1, 0, 99, 0, 50]
+        - [2, 38, 92, 0, 40]
+        - [5, 8, 86, 0, 40]
+        - [8, 12, 90, 0, 40]
+        - [1, 0, 0, 0, 50]
+        - [1, 0, 0, 0, 50]
+    gap: no bar or marimba keys; algorithm 24 (five carriers) is not in the built-ins
+    role: dull wooden bar whose upper partials (2.76, 5.4, 8.96 times the note) die first
+    fx: REV send 45, DELAY send 35
+
+  - name: BURNT ORG
+    cat: ORGAN
+    src: WHEEL
+    k: [ROCK, 3RD, 90, 100]
+    env: [3, 40, 80, 40]
+    lfo: [30, 25, VOLUME, SQUARE]
+    gap: PERC is OFF in every factory WHEEL sound; DRIVE at most 20 there; no volume-gated tremolo
+    role: overdriven organ with a 3rd percussion and stuttering tremolo
+    fx: REV send 50, SPACE size 90 mix 40
+
+  - name: KEENING
+    cat: VOICE
+    src: VOICE
+    k: [20, 10, 40, 60]
+    env: [80, 60, 100, 90]
+    glide: 65
+    lfo: [92, 14, PITCH, SINE]
+    voice_type: SOLO
+    gap: GLIDE unused; no gliding solo voice
+    role: single wailing voice sliding between notes
+    fx: REV send 90, SPACE size 110 mix 70
