@@ -20,16 +20,16 @@ sounds of their category, and can be edited and re-saved like any other.
 Needs: the FM-1 stopped and silent while it writes (no sequencer, no held or latched notes, DELAY and SPACE tails ended). Python 3 for the tools;
 the FM-1 loader also needs `mido` and `python-rtmidi` (`python -m pip install mido python-rtmidi`), the same as `tools/fm1_editor_test.py`.
 
-**1. Editor page, one sound at a time (no tools).** Open the editor page (`web/`), select an empty user slot in the list, IMPORT the `.grimmsound` file, then SEND TO FM-1 (the page says "IMPORTED INTO SLOT n ... SEND TO FM-1 WRITES IT", web/editor.js).
+**1. Editor page, one sound at a time (no tools).** Open the editor page (`web/editor.html`): CONNECT tab, CONNECT FM-1 (USB); SOUNDS tab, READ ALL FROM FM-1; then select an empty user slot in the list, IMPORT the `.grimmsound` file, then SEND TO FM-1 (the page says "IMPORTED INTO SLOT n ... SEND TO FM-1 WRITES IT", web/editor.js).
 Slow for 26 sounds, but it needs nothing else.
 
 **2. A backup file, then RESTORE (recommended: nothing is written until you restore).**
-1. Back up the FM-1: editor page BACKUP, or `python3 tools/fm1_editor_test.py --backup my_backup.json`.
+1. Back up the FM-1: editor page, BACKUP tab, MAKE A BACKUP, or `python3 tools/fm1_editor_test.py --backup my_backup.json`.
 2. `python3 tools/merge_bank.py my_backup.json -o my_backup_bank.json`. It writes each sound into the lowest EMPTY user slot still free, in the order of the
    table below, and changes nothing else (settings, slots A-D, your sounds, sample slots and every other key stay byte for byte). It stops and writes
    nothing if there are fewer empty slots than new sounds, and says how many to free. A sound already in the backup is not added again, so running it twice is safe.
    `--renumber` continues each category's number ("BASS 06", ...) after your own sounds; names are shown first anyway.
-3. Restore `my_backup_bank.json` on the editor page (RESTORE) or with `python3 tools/fm1_editor_test.py --restore my_backup_bank.json`.
+3. Restore `my_backup_bank.json` on the editor page (BACKUP tab, RESTORE FROM A FILE...; it first downloads a backup of what the FM-1 holds now, writes, then reads back to check) or with `python3 tools/fm1_editor_test.py --restore my_backup_bank.json`.
    Restoring writes *everything* in the file back (settings, slots, all 64 sounds), so make the backup right before and do not change the FM-1 in between.
 
 **3. Straight over USB.**
